@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a Digital Twin of an Induction Motor | Iliass Kjaja</title>
+<meta name="description" content="A dq-model twin of a 4 kW induction motor, checked against the equivalent circuit, with current signature analysis for broken rotor bars and bearing faults.">
+<link rel="canonical" href="https://iliasskjaja.github.io/articles/induction-motor-digital-twin.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Iliass Kjaja">
+<meta property="og:title" content="Building a Digital Twin of an Induction Motor">
+<meta property="og:description" content="A dq-model twin of a 4 kW induction motor, checked against the equivalent circuit, with current signature analysis for broken rotor bars and bearing faults.">
+<meta property="og:url" content="https://iliasskjaja.github.io/articles/induction-motor-digital-twin.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Building a Digital Twin of an Induction Motor","author":{"@type":"Person","name":"Iliass Kjaja","url":"https://iliasskjaja.github.io"},"datePublished":"2026-12-05","url":"https://iliasskjaja.github.io/articles/induction-motor-digital-twin.html","description":"A dq-model twin of a 4 kW induction motor, checked against the equivalent circuit, with current signature analysis for broken rotor bars and bearing faults."}
+</script>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="../index.html">IK<span>.</span></a>
+  <nav>
+    <a href="../index.html#projects">Projects</a><a href="../index.html#articles">Articles</a><a href="../index.html#skills">Skills</a><a href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+<main>
+<article class="post">
+  <p class="eyebrow"><a href="../index.html#articles">&larr; All articles</a></p>
+  <h1 class="post-title">Building a Digital Twin of an Induction Motor</h1>
+  <p class="meta">Iliass Kjaja &middot; December 2026 &middot; 8 min read &middot; <a href="https://github.com/iliasskjaja/induction-motor-digital-twin-and-fault-diagnosis">Code on GitHub</a></p>
+<p>In my Commande des machines module we write the dq equations of the induction machine on the board, and then the lesson moves on to field-oriented control. I wanted to see those equations run, and then ask a practical question: can the stator current alone tell me that something is wrong with the rotor or the bearings? The result is the <a href="https://github.com/iliasskjaja/induction-motor-digital-twin-and-fault-diagnosis">induction motor digital twin</a> repo. I will say the main limitation up front: it is a simulation, and the faults are a simplified model.</p>
+
+<h2>The machine model</h2>
+<p>The twin is a 4 kW, 400 V, 50 Hz, 4-pole squirrel-cage motor with textbook-class parameters (Rs = 1.405 ohm, Rr = 1.395 ohm, Lm = 0.1722 H, J = 0.0131 kg m^2). I use the stationary frame with the amplitude-invariant Clarke transform and five states: stator flux d and q, rotor flux d and q, and mechanical speed. The equations are the ones from class:</p>
+<pre><code>dpsi_s/dt = vs - Rs * is
+dpsi_r/dt = -Rr * ir + j * p * wm * psi_r
+Te        = 1.5 * p * (psi_sd * i_sq - psi_sq * i_sd)
+J dwm/dt  = Te - TL - B * wm</code></pre>
+<p>The currents come from the fluxes through <code>D = Ls*Lr - Lm^2</code>. I integrate with a fixed-step RK4 at 0.2 ms. RK4 keeps the code short and easy to read, and the full 450-run dataset regenerates in about a minute.</p>
+
+<h2>Checking the twin against theory</h2>
+<p>A model that runs is not a model that is right. I compare it with the steady-state equivalent circuit, written in Thevenin form, which gives a torque-speed curve with a breakdown torque of 91.8 N m near 960 rpm. At 60 % load the dq simulation settles at about 1462 rpm, a slip of about 2.5 %. One of the three tests in the repo asserts that the simulated speed matches the equivalent circuit within 10 rpm. The startup trajectory overshoots the steady-state curve, which looked like a bug at first. It is actually the transient DC component of flux after direct-on-line starting, which is also why DOL starting stresses the motor so much.</p>
+
+<h2>Injecting faults</h2>
+<p>This is where I cut a corner on purpose. A proper broken-bar model needs multiple coupled circuits or finite elements. I added the fault as a torque ripple instead:</p>
+<ul>
+<li><b>Broken rotor bar:</b> a ripple at 2sf, which produces current sidebands at (1 &plusmn; 2s)f around the supply frequency.</li>
+<li><b>Outer-race bearing defect:</b> a ripple at the characteristic frequency, taken as 3.2 times the shaft frequency, giving components at |f &plusmn; k fv|.</li>
+</ul>
+<p>Severity is the ripple amplitude as a fraction of the load torque, 0.5 to 15 % in the dataset. It is phenomenological, and the README states that clearly.</p>
+
+<figure><img src="https://raw.githubusercontent.com/iliasskjaja/induction-motor-digital-twin-and-fault-diagnosis/main/assets/current_spectrum_healthy_vs_faulty.png" alt="Stator current spectra: healthy versus faulty (simulated)." loading="lazy"><figcaption>Stator current spectra: healthy versus faulty (simulated).</figcaption></figure>
+<h2>Reading the spectrum</h2>
+<p>The diagnosis takes a Hann-windowed FFT of the phase current (zero-padded by 4), normalises to the fundamental, and looks at narrow bands around the expected fault frequencies. The slip has to be known well, because the rotor-bar sidebands sit only a few hertz from the 50 Hz line: at 2.5 % slip they are near 47.5 and 52.5 Hz. The feature vector is the rotor-bar sideband level in dB, the bearing level in dB, and the slip. A random forest does the classification into healthy, rotor bar and bearing.</p>
+<pre><code>fv = 3.2 * fr
+rb = max(peak(f_s*(1-2*slip)), peak(f_s*(1+2*slip)))
+br = max(peak(f_s &plusmn; fv), peak(f_s &plusmn; 2*fv))</code></pre>
+
+<h2>What the numbers mean</h2>
+<p>I simulated 450 runs, 150 per class, with load from 50 to 100 % of rated. The held-out test of 135 runs gives 100 % accuracy. I do not want anyone to read that as a result about real motors. The simulator puts a clean signature at exactly the frequencies the features look at, and the noise is only 55 dB SNR. Supply unbalance, eccentricity, inverter harmonics and real bearing noise would blur these peaks. The more useful figure in the repo is the confidence versus severity plot, which shows how the classifier degrades for small faults.</p>
+<p>The MATLAB file is not executed, since I had no MATLAB or Octave when I wrote it, and the README says so.</p>
+
+<h2>What I would do next</h2>
+<p>Estimate slip from the current itself instead of the simulated speed, add a saturation term, and test the features against a public bearing or rotor-bar dataset. Even in this simplified form, building the twin made the link between slip, sidebands and torque ripple much clearer than the lecture did.</p>
+
+  <p class="note">Everything here comes from simulations and teaching models I wrote for coursework and learning. None of it is validated on field data or certified for real protection or condition-monitoring use.</p>
+  <p><a class="btn" href="https://github.com/iliasskjaja/induction-motor-digital-twin-and-fault-diagnosis">Open the repository</a> <a class="btn" href="../index.html#articles">More articles</a></p>
+</article>
+</main>
+<footer>&copy; 2026 Iliass Kjaja. Projects are simulation and teaching models, not certified engineering tools.</footer>
+</body>
+</html>

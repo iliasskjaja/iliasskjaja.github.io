@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designing an ANSI 21 Distance Relay in C++17 | Iliass Kjaja</title>
+<meta name="description" content="How a quarter-cycle least-squares phasor, Fortescue components and a Mho element fit together in a small C++17 distance relay, with a self-test and honest limits.">
+<link rel="canonical" href="https://iliasskjaja.github.io/articles/ansi21-distance-relay-cpp17.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Iliass Kjaja">
+<meta property="og:title" content="Designing an ANSI 21 Distance Relay in C++17">
+<meta property="og:description" content="How a quarter-cycle least-squares phasor, Fortescue components and a Mho element fit together in a small C++17 distance relay, with a self-test and honest limits.">
+<meta property="og:url" content="https://iliasskjaja.github.io/articles/ansi21-distance-relay-cpp17.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Designing an ANSI 21 Distance Relay in C++17","author":{"@type":"Person","name":"Iliass Kjaja","url":"https://iliasskjaja.github.io"},"datePublished":"2026-12-05","url":"https://iliasskjaja.github.io/articles/ansi21-distance-relay-cpp17.html","description":"How a quarter-cycle least-squares phasor, Fortescue components and a Mho element fit together in a small C++17 distance relay, with a self-test and honest limits."}
+</script>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="../index.html">IK<span>.</span></a>
+  <nav>
+    <a href="../index.html#projects">Projects</a><a href="../index.html#articles">Articles</a><a href="../index.html#skills">Skills</a><a href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+<main>
+<article class="post">
+  <p class="eyebrow"><a href="../index.html#articles">&larr; All articles</a></p>
+  <h1 class="post-title">Designing an ANSI 21 Distance Relay in C++17</h1>
+  <p class="meta">Iliass Kjaja &middot; December 2026 &middot; 9 min read &middot; <a href="https://github.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization">Code on GitHub</a></p>
+<p>This semester in my power systems module we spent two sessions on distance protection, and I left both of them with the same feeling: I could draw the Mho circle on the R-X plane, but I could not have told you what a relay actually computes, sample by sample, before it decides to trip. So I wrote one. It lives in the <code>cpp_protection_ied/</code> folder of my <a href="https://github.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization">smart grid fault project</a>, a couple of hundred lines of C++17 with no dependencies, self-test included.</p>
+
+<h2>What the relay has to do</h2>
+<p>The test line is 225 kV, 50 Hz, 100 km, with Z1 = 0.03 + j0.32 ohm/km and Z0 = 0.20 + j1.00 ohm/km. Samples arrive at 20 kHz, so 400 samples per cycle. The relay must notice a fault, estimate the impedance it sees, and decide Zone 1 (trip) or Zone 2 (delayed), in under 8 ms. I picked 8 ms myself as a target; it is not a standard.</p>
+
+<h2>Step 1: detect</h2>
+<p>The detector is a superimposed-current check. For each phase I subtract the sample from exactly one cycle earlier and compare the difference to a pickup of 600 A. In steady state the difference is close to zero, so anything large is new.</p>
+<pre><code>const double di = std::max({fabs(ia[k] - ia[k - kSamplesPerCycle]),
+                            fabs(ib[k] - ib[k - kSamplesPerCycle]),
+                            fabs(ic[k] - ic[k - kSamplesPerCycle])});
+if (di &gt; set_.pickup_delta_amps) { det = k; found = true; }</code></pre>
+<p>It is cheap and fast, but the pickup value is a guess that I tuned against my own synthetic faults. On a real line you would set it against load swings and CT noise.</p>
+
+<h2>Step 2: get a phasor in a quarter cycle</h2>
+<p>A plain DFT needs a full cycle (20 ms), which already blows the budget. Instead I fit <code>A cos(wt) + B sin(wt) + C</code> to 100 samples (5 ms) by least squares. The constant C absorbs the decaying DC offset that appears at fault inception, which is the thing that wrecks a short-window DFT. The 3x3 normal equations are solved with Cramer's rule, and the phasor is <code>(A - jB)/sqrt(2)</code>. It is exact for a sinusoid plus DC. My synthetic faults are built that way, so the fit works cleanly here; real waveforms with harmonics would add error.</p>
+<p>Then the Fortescue transform on the three current phasors gives I0, I1, I2:</p>
+<pre><code>I0 = (Ia + Ib + Ic)/3
+I1 = (Ia + a Ib + a^2 Ic)/3
+I2 = (Ia + a^2 Ib + a Ic)/3     with a = e^(j 2pi/3)</code></pre>
+<p>The first self-test feeds in a perfectly balanced set and checks that I0 and I2 come out near machine zero (they print around 1e-16).</p>
+
+<h2>Step 3: the impedance and the Mho check</h2>
+<p>For a phase-to-ground fault the loop impedance seen by the relay is not just V/I. The ground return has a different impedance than the phase conductor, so the current is compensated with the residual factor k0 = (Z0 - Z1) / (3 Z1):</p>
+<pre><code>Iloop = Ia + k0 * 3 * I0
+Z     = Va / Iloop</code></pre>
+<p>The Mho element is a circle through the origin whose diameter is the reach impedance Zr. A point z is inside when <code>|z - Zr/2| &lt; |Zr/2|</code>. Zone 1 is 80 % of the line impedance, Zone 2 is 120 %. In the code that is one line, which I like, because the textbook figure turns into something you can unit test.</p>
+
+<figure><img src="https://raw.githubusercontent.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization/main/assets/ansi21_impedance_mho_and_recloser_sequence.png" alt="ANSI 21 Mho characteristic and ANSI 79 recloser sequence, from the repo." loading="lazy"><figcaption>ANSI 21 Mho characteristic and ANSI 79 recloser sequence, from the repo.</figcaption></figure>
+<h2>What the self-test shows</h2>
+<p>I generate phase-A-to-ground faults from the sequence networks (source impedance included, 350 A of load, a decaying DC component with a 45 ms time constant) and run them through the relay:</p>
+<pre><code>AG @ 20.0 km Rf=2: trip=1 zone=1 |Z|=6.79 ohm decision=5.05 ms
+AG @ 70.0 km Rf=5: trip=1 zone=1 |Z|=23.71 ohm decision=5.05 ms
+AG @ 95.0 km Rf=5: trip=0 zone=2 |Z|=31.90 ohm decision=8.75 ms</code></pre>
+<p>The 5.05 ms is the 5 ms quarter-cycle window plus one sample for the output latch. The detector fires on the inception sample in these cases, so it adds no delay of its own. The 95 km fault falls in Zone 2 and does not trip instantly, as it should. The apparent distance <code>|Z|/|z1|</code> reads 21.1 km for a fault at 20 km. That small overestimate comes from fault resistance, which the relay cannot separate from line impedance. It is a good reminder of why a single-ended distance estimate has an error and why I paired it with traveling-wave timing in the other half of the project (see the <a href="traveling-wave-fault-location.html">next article</a>).</p>
+
+<h2>What this is not</h2>
+<p>I want to be clear about the gap between this and a product. The relay only handles an A-G loop. There is no voltage memory polarization, no load encroachment blinder, no CVT transient handling, no phase-selection logic, no communication-aided scheme, and the signals are synthetic. The decision time of 5 ms describes the algorithm on clean input, not a certified relay. What I did get is a clear picture of why quarter-cycle phasors, zero-sequence compensation and the DC offset matter, and I can now read a relay manual and recognise the pieces.</p>
+<p>To run it yourself: <code>g++ -std=c++17 -O2 -Wall -Wextra traveling_wave_relay.cpp -o relay &amp;&amp; ./relay</code>. The same folder has a CMake file and the self-test runs as a CTest case.</p>
+
+  <p class="note">Everything here comes from simulations and teaching models I wrote for coursework and learning. None of it is validated on field data or certified for real protection or condition-monitoring use.</p>
+  <p><a class="btn" href="https://github.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization">Open the repository</a> <a class="btn" href="../index.html#articles">More articles</a></p>
+</article>
+</main>
+<footer>&copy; 2026 Iliass Kjaja. Projects are simulation and teaching models, not certified engineering tools.</footer>
+</body>
+</html>

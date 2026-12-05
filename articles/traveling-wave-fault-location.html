@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traveling-Wave Fault Location: from Physics to a Machine Learning Pipeline | Iliass Kjaja</title>
+<meta name="description" content="From propagation velocity and two-ended timing to db4 wavelet features and a random forest plus gradient boosting pipeline, with the limits of simulated data.">
+<link rel="canonical" href="https://iliasskjaja.github.io/articles/traveling-wave-fault-location.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Iliass Kjaja">
+<meta property="og:title" content="Traveling-Wave Fault Location: from Physics to a Machine Learning Pipeline">
+<meta property="og:description" content="From propagation velocity and two-ended timing to db4 wavelet features and a random forest plus gradient boosting pipeline, with the limits of simulated data.">
+<meta property="og:url" content="https://iliasskjaja.github.io/articles/traveling-wave-fault-location.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Traveling-Wave Fault Location: from Physics to a Machine Learning Pipeline","author":{"@type":"Person","name":"Iliass Kjaja","url":"https://iliasskjaja.github.io"},"datePublished":"2026-12-05","url":"https://iliasskjaja.github.io/articles/traveling-wave-fault-location.html","description":"From propagation velocity and two-ended timing to db4 wavelet features and a random forest plus gradient boosting pipeline, with the limits of simulated data."}
+</script>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="../index.html">IK<span>.</span></a>
+  <nav>
+    <a href="../index.html#projects">Projects</a><a href="../index.html#articles">Articles</a><a href="../index.html#skills">Skills</a><a href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+<main>
+<article class="post">
+  <p class="eyebrow"><a href="../index.html#articles">&larr; All articles</a></p>
+  <h1 class="post-title">Traveling-Wave Fault Location: from Physics to a Machine Learning Pipeline</h1>
+  <p class="meta">Iliass Kjaja &middot; December 2026 &middot; 9 min read &middot; <a href="https://github.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization">Code on GitHub</a></p>
+<p>Most fault location I have seen in class is impedance-based: measure V and I at one end, divide, convert ohms to kilometres. It works, but fault resistance and load make it wobble by kilometres. Traveling-wave location uses a different idea, and when I started the <a href="https://github.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization">smart grid AI project</a> I wanted to follow it from the physics all the way to a trained model, and be honest about where the simulation stops.</p>
+
+<h2>The physics</h2>
+<p>A fault is a sudden step in voltage at one point, and that step launches waves that travel both ways along the line. In the lossless approximation the propagation speed is <code>v = 1/sqrt(LC)</code>. With the per-km values I used for the 225 kV line (L = 1.02 mH/km, C = 11.5 nF/km for the aerial mode) that gives about 2.92e5 km/s, and a surge impedance of about 298 ohm. The ground mode is slower, around 2.0e5 km/s, which is why you decompose into modes first.</p>
+<p>If both ends of a line of length L have GPS-synchronised clocks and record the arrival times of the first wavefront, the fault distance from end A is:</p>
+<pre><code>d = (L + v * (tA - tB)) / 2</code></pre>
+<p>On a 100 km line the one-way travel time is about 0.34 ms, so a timing error of 1 microsecond is roughly 150 m. That sensitivity is the reason the method is attractive.</p>
+
+<h2>Where sampling gets in the way</h2>
+<p>My simulated digital fault recorder samples at 20 kHz, one sample every 50 microseconds. That is about 15 km of wave travel per sample. So the DFR alone cannot give kilometre-level timing from the front, and the README says so: about 7 km at best. Real traveling-wave locators sample at hundreds of kilohertz to megahertz. In the simulation I model the two-ended timestamp difference directly, with 1 microsecond jitter and 0.15 % velocity uncertainty, and I state that it is an assumption about the hardware, not something my 20 kHz chain produces.</p>
+
+<figure><img src="https://raw.githubusercontent.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization/main/assets/three_phase_fault_oscillogram_dwt.png" alt="Simulated three-phase fault oscillogram with db4 detail coefficients." loading="lazy"><figcaption>Simulated three-phase fault oscillogram with db4 detail coefficients.</figcaption></figure>
+<h2>Wavelets for the transient</h2>
+<p>To find and describe the transient I use the Daubechies db4 wavelet. A smooth 50 Hz sine produces almost nothing in the detail coefficients because db4 has four vanishing moments, while an inception creates a sharp spike. A four-level decomposition at 20 kHz gives D1 at 5-10 kHz down to D4 at 0.6-1.25 kHz, and the energy per band, <code>E_j = sum d_j[n]^2</code>, is the feature. The Verilog block in the repo does the high-pass filtering in Q1.15 fixed point as a hardware trigger; the Python side uses PyWavelets.</p>
+
+<h2>The ML pipeline</h2>
+<p>The generator <code>line_sim.py</code> builds 11 classes (healthy, AG, BG, CG, AB, BC, CA, ABG, BCG, CAG, ABC). Fault currents come from the sequence networks, with a decaying DC term and a distance-dependent transient superimposed. Fault distance is 1-99 km, inception angle 0-180 degrees, fault resistance 0.1-50 ohm. For each event I extract:</p>
+<ul>
+<li>normalised superimposed current magnitudes for the three phases,</li>
+<li>the ratios of I0, I2 and I1,</li>
+<li>wavelet energy shares per phase and per band D1-D4,</li>
+<li>the wavelet energy of the zero-sequence current.</li>
+</ul>
+<p>Two heads sit on top: a random forest (60 trees) for the class, and a gradient boosting regressor for the distance, which also gets the two-ended arrival-time difference.</p>
+
+<figure><img src="https://raw.githubusercontent.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization/main/assets/fault_distance_km_regression.png" alt="Predicted versus true fault distance on the held-out simulated events." loading="lazy"><figcaption>Predicted versus true fault distance on the held-out simulated events.</figcaption></figure>
+<h2>Results, and how to read them</h2>
+<p>With 4620 events and a 30 % hold-out, the classifier scores 100 % on 1386 test events, with a median inference time of 0.91 ms. The distance regressor has a mean absolute error of 0.226 km, and the 95th percentile error is 0.55 km.</p>
+<p>That 100 % deserves suspicion, and I treat it that way. The data comes from my own simulator, and the classes differ in clean, deliberate ways, so a forest separates them easily. The distance error is small mostly because the timing feature carries the answer by construction. I would expect much worse on recorded data with noisy CTs, saturation, and faults I did not model. The honest conclusion is that the pipeline works end to end and the features are sensible, not that I have solved fault location.</p>
+
+<p>What I learned most: the model is only as good as the physics in the generator, and writing the generator taught me more about sequence networks than the exercise sheets did. Next I want to test the same features on public disturbance recordings, if I can find a dataset with ground truth.</p>
+
+  <p class="note">Everything here comes from simulations and teaching models I wrote for coursework and learning. None of it is validated on field data or certified for real protection or condition-monitoring use.</p>
+  <p><a class="btn" href="https://github.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization">Open the repository</a> <a class="btn" href="../index.html#articles">More articles</a></p>
+</article>
+</main>
+<footer>&copy; 2026 Iliass Kjaja. Projects are simulation and teaching models, not certified engineering tools.</footer>
+</body>
+</html>
