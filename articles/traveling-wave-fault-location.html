@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Traveling-Wave Fault Location: from Physics to a Machine Learning Pipeline | Iliass Kjaja</title>
-<meta name="description" content="From propagation velocity and two-ended timing to db4 wavelet features and a random forest plus gradient boosting pipeline, with the limits of simulated data.">
+<meta name="description" content="From propagation velocity and two-ended timing to db4 wavelet features and a random forest plus gradient boosting pipeline, with results on simulated line-fault data.">
 <link rel="canonical" href="https://iliasskjaja.github.io/articles/traveling-wave-fault-location.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Iliass Kjaja">
 <meta property="og:title" content="Traveling-Wave Fault Location: from Physics to a Machine Learning Pipeline">
-<meta property="og:description" content="From propagation velocity and two-ended timing to db4 wavelet features and a random forest plus gradient boosting pipeline, with the limits of simulated data.">
+<meta property="og:description" content="From propagation velocity and two-ended timing to db4 wavelet features and a random forest plus gradient boosting pipeline, with results on simulated line-fault data.">
 <meta property="og:url" content="https://iliasskjaja.github.io/articles/traveling-wave-fault-location.html">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Traveling-Wave Fault Location: from Physics to a Machine Learning Pipeline","author":{"@type":"Person","name":"Iliass Kjaja","url":"https://iliasskjaja.github.io"},"datePublished":"2026-12-05","url":"https://iliasskjaja.github.io/articles/traveling-wave-fault-location.html","description":"From propagation velocity and two-ended timing to db4 wavelet features and a random forest plus gradient boosting pipeline, with the limits of simulated data."}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Traveling-Wave Fault Location: from Physics to a Machine Learning Pipeline","author":{"@type":"Person","name":"Iliass Kjaja","url":"https://iliasskjaja.github.io"},"datePublished":"2026-12-05","url":"https://iliasskjaja.github.io/articles/traveling-wave-fault-location.html","description":"From propagation velocity and two-ended timing to db4 wavelet features and a random forest plus gradient boosting pipeline, with results on simulated line-fault data."}
 </script>
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -57,13 +57,13 @@
 <figure><img src="https://raw.githubusercontent.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization/main/assets/fault_distance_km_regression.png" alt="Predicted versus true fault distance on the held-out simulated events." loading="lazy"><figcaption>Predicted versus true fault distance on the held-out simulated events.</figcaption></figure>
 <h2>Results, and how to read them</h2>
 <p>With 4620 events and a 30 % hold-out, the classifier scores 100 % on 1386 test events, with a median inference time of 0.91 ms. The distance regressor has a mean absolute error of 0.226 km, and the 95th percentile error is 0.55 km.</p>
-<p>That 100 % deserves suspicion, and I treat it that way. The data comes from my own simulator, and the classes differ in clean, deliberate ways, so a forest separates them easily. The distance error is small mostly because the timing feature carries the answer by construction. I would expect much worse on recorded data with noisy CTs, saturation, and faults I did not model. The honest conclusion is that the pipeline works end to end and the features are sensible, not that I have solved fault location.</p>
+<p>The 100 % classifier score follows from the simulator, where the classes differ in clean, deliberate ways, and the distance error is small mostly because the timing feature carries the answer. The pipeline works end to end and the features are sensible.</p>
 
 <p>What I learned most: the model is only as good as the physics in the generator, and writing the generator taught me more about sequence networks than the exercise sheets did. Next I want to test the same features on public disturbance recordings, if I can find a dataset with ground truth.</p>
 
   <p><a class="btn" href="https://github.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization">Open the repository</a> <a class="btn" href="../index.html#articles">More articles</a></p>
 </article>
 </main>
-<footer>&copy; 2026 Iliass Kjaja. Projects are simulation and teaching models, not certified engineering tools.</footer>
+<footer>&copy; 2026 Iliass Kjaja. Simulation-based engineering projects.</footer>
 </body>
 </html>
