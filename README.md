@@ -1,6 +1,6 @@
 # Iliass Kjaja, portfolio
 
-Source of my personal site: https://eliasapiwi.github.io
+Source of my personal site: https://iliasskjaja.github.io
 
 Plain HTML, CSS and JavaScript, no build step. Served by GitHub Pages from `main`.
 
