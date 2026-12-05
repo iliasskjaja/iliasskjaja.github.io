@@ -68,7 +68,6 @@ AG @ 95.0 km Rf=5: trip=0 zone=2 |Z|=31.90 ohm decision=8.75 ms</code></pre>
 <p>I want to be clear about the gap between this and a product. The relay only handles an A-G loop. There is no voltage memory polarization, no load encroachment blinder, no CVT transient handling, no phase-selection logic, no communication-aided scheme, and the signals are synthetic. The decision time of 5 ms describes the algorithm on clean input, not a certified relay. What I did get is a clear picture of why quarter-cycle phasors, zero-sequence compensation and the DC offset matter, and I can now read a relay manual and recognise the pieces.</p>
 <p>To run it yourself: <code>g++ -std=c++17 -O2 -Wall -Wextra traveling_wave_relay.cpp -o relay &amp;&amp; ./relay</code>. The same folder has a CMake file and the self-test runs as a CTest case.</p>
 
-  <p class="note">Everything here comes from simulations and teaching models I wrote for coursework and learning. None of it is validated on field data or certified for real protection or condition-monitoring use.</p>
   <p><a class="btn" href="https://github.com/iliasskjaja/smart-grid-ai-fault-classification-and-localization">Open the repository</a> <a class="btn" href="../index.html#articles">More articles</a></p>
 </article>
 </main>
