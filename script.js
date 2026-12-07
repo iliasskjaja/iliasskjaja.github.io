@@ -1,6 +1,6 @@
 const U="https://github.com/iliasskjaja/", R="https://raw.githubusercontent.com/iliasskjaja/";
 const P=[
-["newton-raphson-load-flow","Newton-Raphson Load Flow Solver","AC power flow solver written from scratch in NumPy with an analytic Jacobian, checked against pandapower on the 3-bus case and 8 random networks.",["Python","NumPy","Load flow","pandapower"],null,"V1 = 1.0200  0.000 deg\nV2 = 1.0100 -0.989 deg\nV3 = 0.9680 -3.534 deg\nloss = 2.473 MW  (3 iter)"],
+["newton-raphson-load-flow","Newton-Raphson Load Flow Solver","AC power flow solver written from scratch in NumPy with an analytic Jacobian, with generator Q limits (PV to PQ switching), checked against pandapower. Runs live in the browser.",["Python","NumPy","Load flow","pandapower"],"docs/figures/one_line_diagram_plus30.png"],
 ["smart-grid-ai-fault-classification-and-localization","Smart Grid AI: Fault Classification and Localization","Simulated 225 kV transmission-line fault classification and traveling-wave/wavelet localization.",["Python","MATLAB","C++17","Verilog","Wavelets"],"assets/three_phase_fault_oscillogram_dwt.png"],
 ["voice-assistant-substation","Voice Assistant for a 60/22 kV Substation","Voice-operated substation assistant (FR/EN): measurements, feeders, alarms and ANSI protections, with a web dashboard.",["Python","Voice","ANSI protections","SCADA"],"docs/figures/dashboard.png"],
 ["iec61850-digital-substation-and-pmu-twin","IEC 61850 Digital Substation and PMU Twin","Merging unit, GOOSE protection IED, bay PLC, SCL, synchrophasors and a web SCADA HMI.",["IEC 61850","GOOSE","PMU","SCADA"],"assets/pmu_synchrophasor_rocof_plot.png"],
@@ -13,11 +13,13 @@ const P=[
 ["mv-substation-protection-relay-simulator","MV Substation Protection Relay Simulator","22 kV/400 V simulator: IEC 60909 short-circuit currents, IEC 60255-151 overcurrent relays, CT duty and coordination curves.",["Python","Streamlit","IEC 60909","IEC 60255"],"assets/tcc_grading.png"],
 ["solar-pv-and-power-factor-calculator","Solar PV and Power Factor Calculator","Capacitor-bank sizing for three-phase power factor correction and off-grid PV/battery sizing, every result printed with its formula.",["Python","Streamlit","Solar PV","Battery"],null,"PF 0.78 -> 0.95\nQc = 41.7 kVAR\nPV: 8 x 455 Wp\nbank: 24 V, 850 Ah"]];
 const ART={"smart-grid-ai-fault-classification-and-localization":[["ansi21-distance-relay-cpp17","ANSI 21 relay in C++17"],["traveling-wave-fault-location","Traveling-wave location"]],"induction-motor-digital-twin-and-fault-diagnosis":[["induction-motor-digital-twin","Digital twin article"]]};
+const DEMO={"newton-raphson-load-flow":"https://iliasskjaja.github.io/newton-raphson-load-flow/"};
 const g=document.getElementById("grid");
 P.forEach(([repo,t,d,tags,img,ph])=>{
   const a=document.createElement("div");a.className="card reveal";
   const th=img?`<div class="thumb"><img loading="lazy" src="${R}${repo}/main/${img}" alt="${t} figure"></div>`:`<div class="thumb ph">${ph}</div>`;
-  const arts=(ART[repo]||[]).map(([s,l])=>`<a class="link" href="articles/${s}.html">Article: ${l} &rarr;</a>`).join("");
+  const demo=DEMO[repo]?`<a class="link" href="${DEMO[repo]}">Live demo &rarr;</a>`:"";
+  const arts=demo+(ART[repo]||[]).map(([s,l])=>`<a class="link" href="articles/${s}.html">Article: ${l} &rarr;</a>`).join("");
   a.innerHTML=`<a href="${U}${repo}" target="_blank" rel="noopener">${th}</a><div class="body"><h3><a href="${U}${repo}" target="_blank" rel="noopener">${t}</a></h3><p>${d}</p><div class="tags">${tags.map(x=>`<span>${x}</span>`).join("")}</div><div class="links"><a class="link" href="${U}${repo}" target="_blank" rel="noopener">View on GitHub &rarr;</a>${arts}</div></div>`;
   g.appendChild(a);
 });
