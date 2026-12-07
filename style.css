@@ -60,3 +60,5 @@ footer{margin-top:80px;padding:30px 6vw;text-align:center;color:var(--mut);font-
 .acard h3{font-size:1.1rem;margin-bottom:8px}.acard p{color:var(--mut);font-size:.92rem;flex:1}.acard .link{margin-top:14px}
 .card .links{display:flex;gap:16px;flex-wrap:wrap}
 .card .thumb,.card .body h3{cursor:pointer}
+
+.logo{display:flex;align-items:center;gap:12px}.logo img{border-radius:8px;display:block}.logo b{font-size:.95rem;font-weight:700;letter-spacing:2.5px}
