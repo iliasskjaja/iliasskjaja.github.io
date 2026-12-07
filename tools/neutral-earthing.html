@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neutral Earthing Systems Calculator (TT, TN, IT) | Iliass Kjaja</title>
+<meta name="description" content="Fault current, touch voltage and protection checks for TT, TN and IT earthing systems, with a diagram of the fault path.">
+<link rel="canonical" href="https://iliasskjaja.github.io/tools/neutral-earthing.html">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="tools.css">
+</head><body>
+<header class="nav"><a class="logo" href="../">IK<span>.</span></a><nav><a href="../#projects">Projects</a><a href="index.html">Tools</a><a href="../#contact">Contact</a></nav></header>
+<main class="tool">
+<p class="eyebrow"><a href="index.html">Interactive tools</a></p>
+<h1>Neutral earthing systems: TT, TN, IT</h1>
+<p class="sub">Pick a system, enter the installation data, and check the first-fault protection condition. The diagram shows the path of the fault current.</p>
+<div class="btns" id="modes"><button class="b on" data-m="TT">TT</button><button class="b" data-m="TN">TN</button><button class="b" data-m="IT">IT</button></div>
+<div class="row">
+<div><svg id="dg" class="stage" viewBox="0 0 700 380" style="height:auto"></svg>
+<div id="explain" class="note"></div></div>
+<aside class="panel ctl">
+<div id="verdict" class="verdict"></div>
+<div id="results"></div>
+<h3>Installation</h3>
+<label>U0 (V)<select id="u0"><option>230</option><option>127</option><option>400</option></select><output></output></label>
+<label>Limit UL (V)<select id="ul"><option value="50">50 (dry)</option><option value="25">25 (wet, farm)</option></select><output></output></label>
+<label>RA load earth (&Omega;)<input type="range" id="ra" min="0.5" max="200" step="0.5"><output></output></label>
+<label>RB source earth (&Omega;)<input type="range" id="rb" min="0.5" max="50" step="0.5"><output></output></label>
+<div id="tnbox">
+<label>Phase S (mm&sup2;)<select id="sph"></select><output></output></label>
+<label>PE S (mm&sup2;)<select id="spe"></select><output></output></label>
+<label>Length (m)<input type="range" id="len" min="5" max="500" step="5"><output></output></label>
+<label>Source Z (m&Omega;)<input type="range" id="zs0" min="0" max="200" step="1"><output></output></label>
+<label>Breaker In (A)<select id="in"></select><output></output></label>
+<label>Curve<select id="crv"><option value="5">B (5&middot;In)</option><option value="10" selected>C (10&middot;In)</option><option value="20">D (20&middot;In)</option></select><output></output></label>
+</div>
+<div id="itbox">
+<label>Leakage C (&micro;F)<input type="range" id="cap" min="0.1" max="20" step="0.1"><output></output></label>
+<label>Neutral<select id="zn"><option value="inf">Isolated</option><option value="1700">Impedant 1700 &Omega;</option></select><output></output></label>
+</div>
+<p class="note">Conventions: &rho; = 22.5 m&Omega;&middot;mm&sup2;/m for copper at fault temperature, TN fault current Id = 0.8&middot;U0/Zs, IT second fault on interconnected frames Id = 0.8&middot;&radic;3&middot;U0/(2&middot;Zs). Study tool, not a substitute for the applicable standard and a site design.</p>
+</aside></div>
+</main>
+<footer>&copy; 2026 Iliass Kjaja. Engineering tools that run in your browser.</footer>
+<script src="neutral-earthing.js"></script>
+</body></html>

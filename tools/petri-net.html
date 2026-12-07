@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petri Net Editor and Simulator | Iliass Kjaja</title>
+<meta name="description" content="Draw a Petri net, fire transitions, and get the reachability graph, boundedness, deadlocks and place invariants in your browser.">
+<link rel="canonical" href="https://iliasskjaja.github.io/tools/petri-net.html">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="tools.css">
+</head><body>
+<header class="nav"><a class="logo" href="../">IK<span>.</span></a><nav><a href="../#projects">Projects</a><a href="index.html">Tools</a><a href="../#contact">Contact</a></nav></header>
+<main class="tool">
+<p class="eyebrow"><a href="index.html">Interactive tools</a></p>
+<h1>Petri net editor and simulator</h1>
+<p class="sub">Build a net, click an enabled transition (highlighted green) to fire it, and read the structural and behavioural analysis on the right. Everything runs in your browser.</p>
+<div class="btns" id="modes">
+<button class="b on" data-m="select">Select / fire</button><button class="b" data-m="place">+ Place</button><button class="b" data-m="trans">+ Transition</button><button class="b" data-m="arc">+ Arc</button><button class="b" data-m="tokp">Token +</button><button class="b" data-m="tokm">Token &minus;</button><button class="b" data-m="del">Delete</button>
+<select id="presets" class="b"><option value="">Examples...</option></select>
+<button class="b" id="reset">Reset marking</button><button class="b" id="run">Auto run</button><button class="b" id="export">Export JSON</button><button class="b" id="import">Import JSON</button><button class="b" id="clear">Clear</button>
+</div>
+<div class="row">
+<div><svg id="st" class="stage" viewBox="0 0 900 540" preserveAspectRatio="xMidYMid meet"></svg>
+<p class="note" id="hint"></p></div>
+<aside class="panel"><div id="verdict" class="verdict"></div><div id="an"></div></aside>
+</div>
+<section style="padding-top:30px"><h2 style="font-size:1.3rem">Reachability set</h2><p class="sub" style="margin:10px 0">Click a row to jump to that marking.</p><div id="rg" class="panel" style="overflow:auto;max-height:340px"></div></section>
+</main>
+<footer>&copy; 2026 Iliass Kjaja. Engineering tools that run in your browser.</footer>
+<script src="petri-net.js"></script>
+</body></html>

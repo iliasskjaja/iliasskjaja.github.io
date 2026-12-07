@@ -1,0 +1,33 @@
+.tool{max-width:1200px;margin:0 auto;padding:40px 6vw 0}
+.tool h1{font-size:clamp(1.8rem,4.5vw,2.8rem);margin:8px 0 10px}
+.tool .eyebrow a{color:var(--acc)}
+.tool .sub{margin:8px 0 22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+@media(max-width:960px){.row{grid-template-columns:1fr}}
+canvas.plot,svg.stage{width:100%;display:block;background:#0d141f;border:1px solid var(--line);border-radius:12px;touch-action:none}
+.ctl{display:grid;gap:10px}
+.ctl h3{color:var(--acc);font-size:.95rem;margin-top:6px}
+.ctl label{display:grid;grid-template-columns:110px 1fr 70px;gap:8px;align-items:center;font-size:.85rem;color:var(--mut)}
+.ctl label output{color:var(--text);font-family:ui-monospace,Menlo,monospace;text-align:right}
+.ctl input[type=range]{width:100%;accent-color:#38bdf8}
+.ctl select,.ctl input[type=number]{background:#0d141f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.b{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);cursor:pointer;font:inherit;font-size:.88rem}
+.b:hover,.b.on{border-color:var(--acc);color:var(--acc)}
+.verdict{border-radius:10px;padding:12px 14px;font-weight:600;font-size:.95rem;margin-bottom:10px}
+.verdict.ok{background:#16a34a22;border:1px solid #16a34a88;color:#86efac}
+.verdict.bad{background:#dc262622;border:1px solid #dc262688;color:#fca5a5}
+.verdict.warn{background:#f59e0b22;border:1px solid #f59e0b88;color:#fcd34d}
+.note{color:var(--mut);font-size:.85rem;margin-top:10px}
+table.t{width:100%;border-collapse:collapse;font-size:.85rem}
+table.t td,table.t th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+table.t th{color:var(--mut);font-weight:600}
+.mono{font-family:ui-monospace,Menlo,monospace}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:20px}
+.hub a.card{padding:22px}
+.hub h3{margin-bottom:8px}
+.hub p{color:var(--mut);font-size:.92rem}
+.hub .tags{margin-top:14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--mut);margin:10px 0}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}

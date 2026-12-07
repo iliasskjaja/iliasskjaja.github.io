@@ -1,5 +1,6 @@
 const U="https://github.com/iliasskjaja/", R="https://raw.githubusercontent.com/iliasskjaja/";
 const P=[
+["newton-raphson-load-flow","Newton-Raphson Load Flow Solver","AC power flow solver written from scratch in NumPy with an analytic Jacobian, checked against pandapower on the 3-bus case and 8 random networks.",["Python","NumPy","Load flow","pandapower"],null,"V1 = 1.0200  0.000 deg\nV2 = 1.0100 -0.989 deg\nV3 = 0.9680 -3.534 deg\nloss = 2.473 MW  (3 iter)"],
 ["smart-grid-ai-fault-classification-and-localization","Smart Grid AI: Fault Classification and Localization","Simulated 225 kV transmission-line fault classification and traveling-wave/wavelet localization.",["Python","MATLAB","C++17","Verilog","Wavelets"],"assets/three_phase_fault_oscillogram_dwt.png"],
 ["voice-assistant-substation","Voice Assistant for a 60/22 kV Substation","Voice-operated substation assistant (FR/EN): measurements, feeders, alarms and ANSI protections, with a web dashboard.",["Python","Voice","ANSI protections","SCADA"],"docs/figures/dashboard.png"],
 ["iec61850-digital-substation-and-pmu-twin","IEC 61850 Digital Substation and PMU Twin","Merging unit, GOOSE protection IED, bay PLC, SCL, synchrophasors and a web SCADA HMI.",["IEC 61850","GOOSE","PMU","SCADA"],"assets/pmu_synchrophasor_rocof_plot.png"],

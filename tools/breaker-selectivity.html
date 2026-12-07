@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circuit Breaker Selectivity Simulator | Iliass Kjaja</title>
+<meta name="description" content="Interactive time-current curves for two LSI circuit breakers. Drag the settings, see the overlap zones and the selectivity limit.">
+<link rel="canonical" href="https://iliasskjaja.github.io/tools/breaker-selectivity.html">
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="tools.css">
+</head><body>
+<header class="nav"><a class="logo" href="../">IK<span>.</span></a><nav><a href="../#projects">Projects</a><a href="index.html">Tools</a><a href="../#contact">Contact</a></nav></header>
+<main class="tool">
+<p class="eyebrow"><a href="index.html">Interactive tools</a></p>
+<h1>Circuit breaker selectivity simulator</h1>
+<p class="sub">Two electronic LSI trip units in series: a downstream breaker (feeder) and an upstream breaker (main). Drag the round handles on the curves, or use the sliders. The red zone is where both breakers can trip: there selectivity is lost.</p>
+<div class="row">
+<div>
+<canvas id="cv" class="plot" width="900" height="560"></canvas>
+<div class="legend"><span><i style="background:#38bdf8"></i>Downstream</span><span><i style="background:#f97316"></i>Upstream</span><span><i style="background:#a78bfa"></i>Cable limit I&sup2;t</span><span><i style="background:#ef4444"></i>Loss of selectivity</span><span><i style="background:#22c55e"></i>Prospective Isc (drag the line)</span></div>
+</div>
+<aside class="panel ctl">
+<div id="verdict" class="verdict"></div>
+<div id="results"></div>
+<h3 style="color:#38bdf8">Downstream breaker</h3>
+<label>Ir (A)<input type="range" id="dIr" min="16" max="1600" step="1"><output></output></label>
+<label>tr @ 6Ir (s)<input type="range" id="dTr" min="0.5" max="24" step="0.5"><output></output></label>
+<label>Isd (&times;Ir)<input type="range" id="dIsd" min="1.5" max="10" step="0.5"><output></output></label>
+<label>tsd (s)<input type="range" id="dTsd" min="0" max="0.4" step="0.05"><output></output></label>
+<label>Ii (&times;Ir)<input type="range" id="dIi" min="2" max="15" step="0.5"><output></output></label>
+<h3 style="color:#f97316">Upstream breaker</h3>
+<label>Ir (A)<input type="range" id="uIr" min="100" max="6300" step="10"><output></output></label>
+<label>tr @ 6Ir (s)<input type="range" id="uTr" min="0.5" max="24" step="0.5"><output></output></label>
+<label>Isd (&times;Ir)<input type="range" id="uIsd" min="1.5" max="10" step="0.5"><output></output></label>
+<label>tsd (s)<input type="range" id="uTsd" min="0" max="0.4" step="0.05"><output></output></label>
+<label>Ii (&times;Ir)<input type="range" id="uIi" min="2" max="15" step="0.5"><output></output></label>
+<h3>Study</h3>
+<label>Isc (kA)<input type="range" id="isc" min="0.2" max="100" step="0.1"><output></output></label>
+<label>Tolerance &plusmn;%<input type="range" id="tol" min="0" max="25" step="1"><output></output></label>
+<label>Cable (mm&sup2; Cu)<input type="range" id="cab" min="0" max="300" step="5"><output></output></label>
+<div class="btns"><button class="b" data-p="good">Selective preset</button><button class="b" data-p="bad">Non-selective preset</button><button class="b" id="png">Save PNG</button></div>
+<p class="note">Trip model: long-time delay t = tr&middot;(6Ir/I)&sup2;, short-time delay flat at tsd above Isd, instantaneous trip (15 ms) above Ii. Selective at a current I when t<sub>up</sub>&middot;(1&minus;tol) &gt; t<sub>down</sub>&middot;(1+tol). The cable curve is t = (k&middot;S/I)&sup2; with k = 115 (PVC, copper). A generic model for study, not a manufacturer curve.</p>
+</aside></div>
+</main>
+<footer>&copy; 2026 Iliass Kjaja. Engineering tools that run in your browser.</footer>
+<script src="breaker-selectivity.js"></script>
+</body></html>
