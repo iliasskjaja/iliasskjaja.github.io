@@ -25,5 +25,6 @@ P.forEach(([repo,t,d,tags,img,ph])=>{
   a.innerHTML=`<a href="${U}${repo}" target="_blank" rel="noopener">${th}</a><div class="body"><h3><a href="${U}${repo}" target="_blank" rel="noopener">${t}</a></h3><p>${d}</p><div class="tags">${tags.map(x=>`<span>${x}</span>`).join("")}</div><div class="links"><a class="link" href="${U}${repo}" target="_blank" rel="noopener">View on GitHub &rarr;</a>${arts}</div></div>`;
   g.appendChild(a);
 });
+const rc=document.getElementById("repo-count");if(rc)rc.textContent=P.length;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});
 document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
