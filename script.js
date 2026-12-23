@@ -1,4 +1,6 @@
 const U="https://github.com/iliasskjaja/", R="https://raw.githubusercontent.com/iliasskjaja/";
+// languages across the flagship projects (.st PLC sources count as Structured Text)
+const LANGS=["Python","C","C++","JavaScript","TypeScript","Verilog","MATLAB","Structured Text"];
 const P=[
 ["newton-raphson-load-flow","Newton-Raphson Load Flow Studio","Interactive AC power flow tool written from scratch (Python and browser): editable network, IEEE 14 and 30 bus, Newton-Raphson, fast decoupled and Gauss-Seidel, N-1, PV curve and a step-by-step view of every iteration. Checked against pandapower.",["Python","NumPy","Load flow","pandapower","JavaScript"],"docs/figures/studio_ieee14.png"],
 ["titan-drive-x1","TITAN DRIVE X1 Motor Drive","Simulated 24 V / 120 W DC motor drive: cascade current and speed control in portable C, software-in-the-loop check against the Python reference, DBC-defined CAN telemetry on a virtual bus, Kalman digital twin, latched fault manager and a live supervision dashboard.",["C","Python","SIL","CAN","Digital twin"],"simulation/results/figures/SIM01_overview.png"],
@@ -26,5 +28,6 @@ P.forEach(([repo,t,d,tags,img,ph])=>{
   g.appendChild(a);
 });
 const rc=document.getElementById("repo-count");if(rc)rc.textContent=P.length;
+const lc=document.getElementById("lang-count");if(lc)lc.textContent=LANGS.length;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.1});
 document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
